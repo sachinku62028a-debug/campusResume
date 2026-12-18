@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Public SEO Meta Tags (Only the Student Portal is indexed) -->
+    <title>CampusCV | Free Student Resume Builder (PDF Download)</title>
+    <meta name="description" content="Apna professional B.Tech & college resume 2 minute mein banayein, save karein, kabhi bhi update karein aur clean PDF download karein.">
+    <meta name="robots" content="index, follow" id="robots-meta">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Custom scrollbar for clean UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* A4 Paper Simulation */
+        .a4-paper {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            background: white;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        /* Print Media Styles: Only print the A4 resume cleanly */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            body {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-area-wrapper {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            .a4-paper {
+                box-shadow: none !important;
+                max-width: 100% !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+            /* Force background colors to print */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-20 lg:pb-0">
+
+    <!-- Toast Notification Container (No alert()/confirm()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- Custom Confirm/Message Modal -->
+    <div id="custom-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Title</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Message</p>
+            <div id="modal-extra-content" class="mb-5 hidden"></div>
+            <div class="flex justify-end gap-3" id="modal-actions">
+                <button id="modal-cancel-btn" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. PUBLIC STUDENT INTERFACE                -->
+    <!-- ========================================== -->
+    <div id="student-portal-view" class="min-h-screen flex flex-col">
+        
+        <!-- Admin Announcement Banner -->
+        <div id="announcement-banner" class="bg-indigo-600 text-white text-xs sm:text-sm py-2.5 px-4 no-print">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 font-medium truncate">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500 text-white uppercase tracking-wider shrink-0">Notice</span>
+                   <!-- <span id="announcement-text" class="truncate">🎉 Welcome to our website!</span> -->
+                </div>
+                <button onclick="document.getElementById('announcement-banner').classList.add('hidden')" class="text-indigo-200 hover:text-white shrink-0" aria-label="Close notice">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+                <!-- Brand -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+                        <i class="fa-solid fa-file-lines text-base"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">CampusResume</h1>
+                        <p class="text-[10px] text-slate-500 font-medium hidden sm:block">Student Resume Builder</p>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="openLoadModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                        <i class="fa-solid fa-folder-open text-indigo-600"></i>
+                        <span class="hidden sm:inline">Resume Saved</span>
+                    </button>
+                    <button onclick="openSaveModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span class="hidden sm:inline">Save / Update</span>
+                    </button>
+                    <button onclick="handlePrintPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span>PDF</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace (Split on Desktop, Tabbed on Mobile) -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+            
+            <!-- Active Resume ID Pill -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 no-print">
+                <div class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-full shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Resume ID: <strong id="current-resume-id" class="text-slate-900">NEW</strong></span>
+                    <span class="text-slate-300">|</span>
+                    <span id="last-saved-label" class="text-slate-500">Not saved yet</span>
+                </div>
+
+                <!-- Template Selector -->
+                <div class="flex items-center gap-1.5 bg-white border border-slate-200 p-1 rounded-xl shadow-sm" id="template-selector-bar">
+                    <button data-template="modern" onclick="setTemplate('modern')" class="tpl-btn px-3 py-1 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white">Modern</button>
+                    <button data-template="minimal" onclick="setTemplate('minimal')" class="tpl-btn px-3 py-1 text-xs font-semibold rounded-lg transition text-slate-600 hover:bg-slate-100">Minimal</button>
+                    <button data-template="classic" onclick="setTemplate('classic')" class="tpl-btn px-3 py-1 text-xs font-semibold rounded-lg transition text-slate-600 hover:bg-slate-100">Classic</button>
+                </div>
+            </div>
+
+            <!-- 2-Column Responsive Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT: Resume Builder Form -->
+                <section id="editor-panel" class="lg:col-span-5 space-y-4 no-print">
+                    
+                    <!-- Quick Fill Sample Data Helper -->
+                    <div class="bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-100 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                        <div class="text-xs text-indigo-900">
+                            <p class="font-semibold">Creat first time?</p>
+                            <p class="text-indigo-700">Sample B.Tech data bhar ke turant dekho.</p>
+                        </div>
+                        <button onclick="fillSampleData()" class="px-3 py-1.5 text-xs font-semibold bg-white text-indigo-700 border border-indigo-200 rounded-xl hover:bg-indigo-600 hover:text-white transition shrink-0 shadow-sm">
+                            Fill Demo
+                        </button>
+                    </div>
+
+                    <!-- Accordion Form Card 1: Personal Info -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-user text-indigo-600"></i> Personal Info
+                            </h2>
+                        </div>
+                        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name (Pura Naam)</label>
+                            <input type="text" id="inp-name" oninput="syncFromForm()" placeholder="e.g., Sachin Kumar" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Target Role / Tagline</label>
+                            <input type="text" id="inp-role" oninput="syncFromForm()" placeholder="e.g., B.Tech CSE Student | Full Stack Developer" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                            <input type="email" id="inp-email" oninput="syncFromForm()" placeholder="sachin.kumar@example.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                            <input type="tel" id="inp-phone" oninput="syncFromForm()" placeholder="+91 98765 43210" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">City / Location</label>
+                            <input type="text" id="inp-location" oninput="syncFromForm()" placeholder="Patna, Bihar" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">LinkedIn / GitHub URL</label>
+                            <input type="text" id="inp-links" oninput="syncFromForm()" placeholder="github.com/sachin-kumar | linkedin.com/in/sachin-kumar" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Career Objective -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye text-indigo-600"></i> Career Objective
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <textarea id="inp-objective" rows="3" oninput="syncFromForm()" placeholder="Apne goals aur strengths ke baare mein 2-3 lines likhein..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-y"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Education -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-indigo-600"></i> Education
+                            </h2>
+                            <button onclick="addEducationRow()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Add More
+                            </button>
+                        </div>
+                        <div id="education-list" class="p-4 space-y-3"></div>
+                    </div>
+
+                    <!-- Card 4: Technical Skills -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-code text-indigo-600"></i> Technical Skills
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <label class="block text-xs text-slate-500 mb-1.5">Comma (,) se alag karke likhein:</label>
+                            <textarea id="inp-skills" rows="2" oninput="syncFromForm()" placeholder="Java, Python, HTML, CSS, JavaScript, React, SQL, Git" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Projects -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-laptop-code text-indigo-600"></i> Projects
+                            </h2>
+                            <button onclick="addProjectRow()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Add Project
+                            </button>
+                        </div>
+                        <div id="projects-list" class="p-4 space-y-3"></div>
+                    </div>
+
+                    <!-- Card 6: Experience / Internships -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-briefcase text-indigo-600"></i> Experience / Internships
+                            </h2>
+                            <button onclick="addExperienceRow()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Add Internship
+                            </button>
+                        </div>
+                        <div id="experience-list" class="p-4 space-y-3"></div>
+                    </div>
+
+                    <!-- Card 7: Certifications -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-certificate text-indigo-600"></i> Certifications & Achievements
+                            </h2>
+                        </div>
+                        <div class="p-4">
+                            <label class="block text-xs text-slate-500 mb-1.5"></label>
+                            <textarea id="inp-certifications" rows="3" oninput="syncFromForm()" placeholder="AWS Certified Cloud Practitioner (2025)&#10;Smart India Hackathon Finalist (2024)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- RIGHT: Live A4 Resume Preview -->
+                <section id="print-area-wrapper" class="lg:col-span-7 hidden lg:block">
+                    <div class="lg:sticky lg:top-20 overflow-x-hidden">
+                        <div id="resume-preview" class="a4-paper rounded-xl overflow-hidden text-slate-800 transition-all">
+                            <!-- Live Rendered Template Content Goes Here -->
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Footer with Discreet Admin Link -->
+        <footer class="mt-auto bg-white border-t border-slate-200 py-5 px-4 no-print">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p>© 2026 <strong class="text-slate-700">CampusResume</strong> — Built for Indian College Students. <span class="text-emerald-600 font-medium">Public Index Enabled</span></p>
+                <a href="#admin" onclick="navigateToAdmin(event)" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-indigo-600 transition px-2 py-1 rounded-lg hover:bg-slate-50" title="Admin Access">
+                    <i class="fa-solid fa-lock text-[10px]"></i>
+                    <span>Admin Access</span>
+                </a>
+            </div>
+        </footer>
+
+        <!-- Mobile Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 grid grid-cols-3 h-16 lg:hidden no-print shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+            <button id="mob-tab-edit" onclick="switchMobileTab('edit')" class="flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold text-[11px]">
+                <i class="fa-solid fa-pen-to-square text-base"></i>
+                <span>Edit Form</span>
+            </button>
+            <button id="mob-tab-preview" onclick="switchMobileTab('preview')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+                <i class="fa-solid fa-eye text-base"></i>
+                <span>Live Preview</span>
+            </button>
+            <button onclick="openSaveModal()" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]">
+                <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                <span>Save / Load</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. HIDDEN / PROTECTED ADMIN PANEL          -->
+    <!-- ========================================== -->
+    <div id="admin-portal-view" class="hidden min-h-screen bg-slate-950 text-slate-100 no-print">
+        
+        <!-- Admin Login Screen -->
+        <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-5">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-1">Admin Control Panel</h2>
+                <p class="text-sm text-slate-400 mb-6"><!--Yeh area sirf administrator ke liye hai. Google Search se hidden (`noindex`).-->  </p> 
+                
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Admin Password / PIN</label>
+                        <input type="password" id="admin-password-input" required placeholder="Enter password" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+                    <p class="text-[11px] text-slate-500 bg-slate-800/60 p-2.5 rounded-lg border border-slate-800">
+                       <!--<i class="fa-solid fa-circle-info text-indigo-400 mr-1"></i> Demo Prototype Password: <code class="text-indigo-300 font-bold">admin123</code> -->
+                    </p>
+                    <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl transition shadow-lg shadow-indigo-900/30">
+                        Unlock Dashboard
+                    </button>
+                </form>
+
+                <button onclick="navigateToStudent()" class="mt-5 w-full py-2.5 text-xs font-medium text-slate-400 hover:text-white transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Wapas Student Portal par jayein
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard (Authenticated) -->
+        <div id="admin-dashboard" class="hidden min-h-screen flex flex-col">
+            <!-- Admin Header -->
+            <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-white text-sm sm:text-base">CampusResume Admin</h1>
+                            <p class="text-[10px] text-emerald-400 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Private Route • noindex active
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="navigateToStudent()" class="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl transition">
+                            <i class="fa-solid fa-globe mr-1"></i> Student View
+                        </button>
+                        <button onclick="handleAdminLogout()" class="px-3 py-1.5 text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/20 rounded-xl transition">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Admin Main Content -->
+            <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+                
+                <!-- Stats Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Saved Resumes</p>
+                        <h3 id="stat-total-resumes" class="text-3xl font-extrabold text-white mt-1">0</h3>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Templates</p>
+                        <h3 id="stat-active-templates" class="text-3xl font-extrabold text-indigo-400 mt-1">3</h3>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Search Visibility</p>
+                        <h3 class="text-lg font-bold text-emerald-400 mt-2 flex items-center gap-2">
+                            <i class="fa-solid fa-eye-slash"></i> Admin Hidden
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Admin Navigation Tabs -->
+                <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+                    <button onclick="switchAdminTab('directory')" id="adm-tab-directory" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white transition">
+                        <i class="fa-solid fa-users mr-1.5"></i> Student Resumes
+                    </button>
+                    <button onclick="switchAdminTab('settings')" id="adm-tab-settings" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition">
+                        <i class="fa-solid fa-bullhorn mr-1.5"></i> Notice & Templates
+                    </button>
+                    <button onclick="switchAdminTab('seo')" id="adm-tab-seo" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition">
+                        <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Google SEO & Security
+                    </button>
+                </div>
+
+                <!-- Tab 1: Student Resumes Directory -->
+                <div id="adm-panel-directory" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                    <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 class="font-bold text-white text-sm sm:text-base">Saved Student Resumes Directory</h2>
+                        <div class="relative w-full sm:w-64">
+                            <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                            <input type="text" id="admin-search-input" oninput="renderAdminTable()" placeholder="Search name, email, ID..." class="w-full pl-8 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                                <tr>
+                                    <th class="px-4 py-3 font-semibold">Resume ID</th>
+                                    <th class="px-4 py-3 font-semibold">Student Name</th>
+                                    <th class="px-4 py-3 font-semibold hidden md:table-cell">Email</th>
+                                    <th class="px-4 py-3 font-semibold hidden sm:table-cell">Template</th>
+                                    <th class="px-4 py-3 font-semibold hidden lg:table-cell">Last Updated</th>
+                                    <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-resumes-tbody" class="divide-y divide-slate-800 text-slate-300">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Settings & Announcements -->
+                <div id="adm-panel-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bullhorn text-indigo-400"></i> Student Notice Banner
+                        </h3>
+                        <p class="text-xs text-slate-400">Yeh message sabhi students ko website ke top par dikhai dega.</p>
+                        <textarea id="admin-notice-input" rows="3" class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                        <button onclick="saveAdminSettings()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition">
+                            Update Notice Banner
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h3 class="font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-indigo-400"></i> Template Availability
+                        </h3>
+                        <p class="text-xs text-slate-400">Choose karein kaunse templates students ko dikhne chahiye:</p>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between p-3 bg-slate-800/60 border border-slate-700 rounded-xl cursor-pointer">
+                                <div>
+                                    <p class="text-sm font-semibold text-white">Modern Template</p>
+                                    <p class="text-xs text-slate-400">Best for B.Tech / IT placements</p>
+                                </div>
+                                <input type="checkbox" id="tpl-toggle-modern" checked onchange="saveAdminSettings()" class="w-5 h-5 accent-indigo-600 rounded">
+                            </label>
+                            <label class="flex items-center justify-between p-3 bg-slate-800/60 border border-slate-700 rounded-xl cursor-pointer">
+                                <div>
+                                    <p class="text-sm font-semibold text-white">Minimal Template</p>
+                                    <p class="text-xs text-slate-400">Clean single-column ATS friendly</p>
+                                </div>
+                                <input type="checkbox" id="tpl-toggle-minimal" checked onchange="saveAdminSettings()" class="w-5 h-5 accent-indigo-600 rounded">
+                            </label>
+                            <label class="flex items-center justify-between p-3 bg-slate-800/60 border border-slate-700 rounded-xl cursor-pointer">
+                                <div>
+                                    <p class="text-sm font-semibold text-white">Classic Template</p>
+                                    <p class="text-xs text-slate-400">Traditional academic format</p>
+                                </div>
+                                <input type="checkbox" id="tpl-toggle-classic" checked onchange="saveAdminSettings()" class="w-5 h-5 accent-indigo-600 rounded">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: SEO & Visibility Info -->
+                <div id="adm-panel-seo" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">Google Search par sirf Student Portal kaise dikhega?</h3>
+                        <p class="text-sm text-slate-400">Production deployment ke dauran yeh 3 steps ensure karte hain ki Admin panel kabhi Google Search mein na aaye:</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4">
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 rounded mb-2">STEP 1</span>
+                            <h4 class="font-semibold text-white text-sm mb-1">Meta Robots Tag</h4>
+                            <p class="text-xs text-slate-400 mb-2">Student page par <code class="text-emerald-400">index, follow</code> aur Admin route par <code class="text-rose-400">noindex, nofollow</code> set hota hai.</p>
+                        </div>
+                        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4">
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 rounded mb-2">STEP 2</span>
+                            <h4 class="font-semibold text-white text-sm mb-1">robots.txt File</h4>
+                            <p class="text-xs text-slate-400">Server root mein <code class="text-slate-200">Disallow: /admin</code> add karne se Googlebot admin URL ko crawl hi nahi karta.</p>
+                        </div>
+                        <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4">
+                            <span class="inline-block px-2 py-0.5 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 rounded mb-2">STEP 3</span>
+                            <h4 class="font-semibold text-white text-sm mb-1">Separate Subdomain / Auth</h4>
+                            <p class="text-xs text-slate-400">Real backend ke saath admin dashboard ko server-side login (JWT/Firebase Auth) se protect kiya jata hai.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC               -->
+    <!-- ========================================== -->
+    <script>
+        // Storage Keys (Local persistence + simulated cloud directory)
+        const STORAGE_KEYS = {
+            RESUMES_DB: 'campuscv_resumes_db_v1',
+            SETTINGS: 'campuscv_site_settings_v1',
+            ACTIVE_DRAFT: 'campuscv_active_draft_v1',
+            ADMIN_SESSION: 'campuscv_admin_auth_v1'
+        };
+
+        // Default Pre-populated Indian Student Records for Admin Demo
+        const SEED_RESUMES = [
+            {
+                id: 'CV-2026-101',
+                pin: '1234',
+                updatedAt: new Date(Date.now() - 86400000 * 2).toLocaleString('en-IN'),
+                template: 'modern',
+                data: {
+                    name: 'Sachin Kumar',
+                    role: 'B.Tech CSE Final Year | Frontend Developer',
+                    email: 'sachin.kumar@example.com',
+                    phone: '+91 98765 11223',
+                    location: 'Patna, Bihar',
+                    links: 'github.com/sachin-dev | linkedin.com/in/sachin-kumar',
+                    objective: 'Motivated Computer Science undergraduate seeking a Software Developer role to build responsive web applications using React and Tailwind CSS.',
+                    education: [
+                        { degree: 'B.Tech in Computer Science', school: 'JNCT bhopal', year: '2022 - 2026', score: '8.9 CGPA' },
+                        { degree: 'Class XII (CBSE)', school: 'DAV Public School', year: '2022', score: '94.2%' }
+                    ],
+                    skills: 'HTML5, CSS3, JavaScript, React.js, Tailwind CSS, Java, SQL, Git',
+                    projects: [
+                        { title: 'Smart Campus Portal', tech: 'React, Tailwind, Firebase', desc: 'Built a centralized notice board and attendance tracker used by 300+ college students.' }
+                    ],
+                    experience: [
+                        { role: 'Frontend Intern', company: 'TechNova Solutions', duration: 'May 2025 - Jul 2025', desc: 'Developed reusable UI components and improved mobile Lighthouse score from 68 to 96.' }
+                    ],
+                    certifications: 'Meta Front-End Developer Certificate (2025)\nSmart India Hackathon Finalist (2024)'
+                }
+            },
+            {
+                id: 'CV-2026-102',
+                pin: '4321',
+                updatedAt: new Date(Date.now() - 3600000 * 5).toLocaleString('en-IN'),
+                template: 'minimal',
+                data: {
+                    name: 'Rishabh Sharma',
+                    role: 'B.Tech IT | Backend & Cloud Enthusiast',
+                    email: 'rishabh.sharma@example.com',
+                    phone: '+91 91234 56789',
+                    location: 'patna, bihar',
+                    links: 'github.com/rishabh-s | linkedin.com/in/rishabh-sharma',
+                    objective: 'Detail-oriented engineering student passionate about building scalable APIs, databases, and cloud infrastructure.',
+                    education: [
+                        { degree: 'B.Tech in Information Technology', school: 'BIT Mesra', year: '2022 - 2026', score: '8.4 CGPA' }
+                    ],
+                    skills: 'Node.js, Express, Python, MongoDB, PostgreSQL, Docker, AWS',
+                    projects: [
+                        { title: 'URL Shortener API', tech: 'Node.js, Redis, PostgreSQL', desc: 'Created a high-speed URL shortening service with click analytics and rate limiting.' }
+                    ],
+                    experience: [],
+                    certifications: 'AWS Academy Graduate - Cloud Foundations (2025)'
+                }
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            noticeText: '🎉 Campus Placement Season 2026! ATS-friendly Modern template use karein aur PDF download karein.',
+            templates: { modern: true, minimal: true, classic: true }
+        };
+
+        // App State
+        let state = {
+            currentId: 'NEW',
+            currentPin: '',
+            template: 'modern',
+            data: {
+                name: '',
+                role: '',
+                email: '',
+                phone: '',
+                location: '',
+                links: '',
+                objective: '',
+                education: [{ degree: '', school: '', year: '', score: '' }],
+                skills: '',
+                projects: [{ title: '', tech: '', desc: '' }],
+                experience: [{ role: '', company: '', duration: '', desc: '' }],
+                certifications: ''
+            }
+        };
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            applySiteSettings();
+            loadActiveDraft();
+            renderDynamicLists();
+            syncToForm();
+            renderPreview();
+
+            // Check hash routing for #admin
+            if (window.location.hash === '#admin') {
+                showAdminView();
+            }
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash === '#admin') {
+                showAdminView();
+            } else {
+                showStudentView();
+            }
+        });
+
+        function initStorage() {
+            if (!localStorage.getItem(STORAGE_KEYS.RESUMES_DB)) {
+                localStorage.setItem(STORAGE_KEYS.RESUMES_DB, JSON.stringify(SEED_RESUMES));
+            }
+            if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(DEFAULT_SETTINGS));
+            }
+        }
+
+        function getResumesDB() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.RESUMES_DB)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveResumesDB(list) {
+            localStorage.setItem(STORAGE_KEYS.RESUMES_DB, JSON.stringify(list));
+        }
+
+        function getSettings() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)) || DEFAULT_SETTINGS;
+            } catch {
+                return DEFAULT_SETTINGS;
+            }
+        }
+
+        // Toast Helper
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                    ? 'bg-slate-800 text-white'
+                    : 'bg-emerald-600 text-white';
+            const el = document.createElement('div');
+            el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 pointer-events-auto`;
+            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Apply Admin Settings to Student View
+        function applySiteSettings() {
+            const settings = getSettings();
+            const bannerText = document.getElementById('announcement-text');
+            if (bannerText) bannerText.textContent = settings.noticeText;
+
+            // Show/hide template buttons based on admin toggle
+            ['modern', 'minimal', 'classic'].forEach(tpl => {
+                const btn = document.querySelector(`.tpl-btn[data-template="${tpl}"]`);
+                if (btn) {
+                    btn.classList.toggle('hidden', !settings.templates[tpl]);
+                }
+            });
+
+            // Fallback if current template disabled
+            if (!settings.templates[state.template]) {
+                const firstActive = ['modern', 'minimal', 'classic'].find(t => settings.templates[t]) || 'modern';
+                setTemplate(firstActive);
+            }
+        }
+
+        // Template Switcher
+        function setTemplate(tpl) {
+            state.template = tpl;
+            document.querySelectorAll('.tpl-btn').forEach(btn => {
+                if (btn.dataset.template === tpl) {
+                    btn.className = 'tpl-btn px-3 py-1 text-xs font-semibold rounded-lg transition bg-indigo-600 text-white';
+                } else {
+                    btn.className = 'tpl-btn px-3 py-1 text-xs font-semibold rounded-lg transition text-slate-600 hover:bg-slate-100';
+                }
+            });
+            saveActiveDraft();
+            renderPreview();
+        }
+
+        // Mobile Tab Switcher
+        function switchMobileTab(tab) {
+            const editor = document.getElementById('editor-panel');
+            const preview = document.getElementById('print-area-wrapper');
+            const btnEdit = document.getElementById('mob-tab-edit');
+            const btnPrev = document.getElementById('mob-tab-preview');
+
+            if (tab === 'edit') {
+                editor.classList.remove('hidden');
+                preview.classList.add('hidden');
+                btnEdit.className = 'flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold text-[11px]';
+                btnPrev.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]';
+            } else {
+                editor.classList.add('hidden');
+                preview.classList.remove('hidden');
+                btnPrev.className = 'flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold text-[11px]';
+                btnEdit.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px]';
+                renderPreview();
+            }
+        }
+
+        // Dynamic List Rendering (Education, Projects, Experience)
+        function renderDynamicLists() {
+            // Education
+            const eduContainer = document.getElementById('education-list');
+            eduContainer.innerHTML = state.data.education.map((edu, i) => `
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+                    ${state.data.education.length > 1 ? `<button onclick="removeRow('education', ${i})" class="absolute top-2 right-2 text-slate-400 hover:text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    <input type="text" value="${escapeHTML(edu.degree)}" oninput="updateRow('education', ${i}, 'degree', this.value)" placeholder="Degree (e.g., B.Tech CSE)" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    <input type="text" value="${escapeHTML(edu.school)}" oninput="updateRow('education', ${i}, 'school', this.value)" placeholder="College / School Name" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${escapeHTML(edu.year)}" oninput="updateRow('education', ${i}, 'year', this.value)" placeholder="Year (2022-2026)" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                        <input type="text" value="${escapeHTML(edu.score)}" oninput="updateRow('education', ${i}, 'score', this.value)" placeholder="CGPA / %" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+            `).join('');
+
+            // Projects
+            const projContainer = document.getElementById('projects-list');
+            projContainer.innerHTML = state.data.projects.map((p, i) => `
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+                    ${state.data.projects.length > 1 ? `<button onclick="removeRow('projects', ${i})" class="absolute top-2 right-2 text-slate-400 hover:text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    <input type="text" value="${escapeHTML(p.title)}" oninput="updateRow('projects', ${i}, 'title', this.value)" placeholder="Project Title" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    <input type="text" value="${escapeHTML(p.tech)}" oninput="updateRow('projects', ${i}, 'tech', this.value)" placeholder="Tech Stack (e.g., React, Node.js)" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    <textarea rows="2" oninput="updateRow('projects', ${i}, 'desc', this.value)" placeholder="Brief description of what you built..." class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">${escapeHTML(p.desc)}</textarea>
+                </div>
+            `).join('');
+
+            // Experience
+            const expContainer = document.getElementById('experience-list');
+            expContainer.innerHTML = state.data.experience.map((e, i) => `
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative">
+                    <button onclick="removeRow('experience', ${i})" class="absolute top-2 right-2 text-slate-400 hover:text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    <input type="text" value="${escapeHTML(e.role)}" oninput="updateRow('experience', ${i}, 'role', this.value)" placeholder="Role (e.g., Web Dev Intern)" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${escapeHTML(e.company)}" oninput="updateRow('experience', ${i}, 'company', this.value)" placeholder="Company" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                        <input type="text" value="${escapeHTML(e.duration)}" oninput="updateRow('experience', ${i}, 'duration', this.value)" placeholder="May - Jul 2025" class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">
+                    </div>
+                    <textarea rows="2" oninput="updateRow('experience', ${i}, 'desc', this.value)" placeholder="Your key contributions..." class="w-full px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-500">${escapeHTML(e.desc)}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function addEducationRow() {
+            state.data.education.push({ degree: '', school: '', year: '', score: '' });
+            renderDynamicLists();
+        }
+        function addProjectRow() {
+            state.data.projects.push({ title: '', tech: '', desc: '' });
+            renderDynamicLists();
+        }
+        function addExperienceRow() {
+            state.data.experience.push({ role: '', company: '', duration: '', desc: '' });
+            renderDynamicLists();
+        }
+        function removeRow(section, index) {
+            state.data[section].splice(index, 1);
+            renderDynamicLists();
+            saveActiveDraft();
+            renderPreview();
+        }
+        function updateRow(section, index, field, value) {
+            state.data[section][index][field] = value;
+            saveActiveDraft();
+            renderPreview();
+        }
+
+        // Sync inputs <-> state
+        function syncFromForm() {
+            state.data.name = document.getElementById('inp-name').value;
+            state.data.role = document.getElementById('inp-role').value;
+            state.data.email = document.getElementById('inp-email').value;
+            state.data.phone = document.getElementById('inp-phone').value;
+            state.data.location = document.getElementById('inp-location').value;
+            state.data.links = document.getElementById('inp-links').value;
+            state.data.objective = document.getElementById('inp-objective').value;
+            state.data.skills = document.getElementById('inp-skills').value;
+            state.data.certifications = document.getElementById('inp-certifications').value;
+            saveActiveDraft();
+            renderPreview();
+        }
+
+        function syncToForm() {
+            document.getElementById('inp-name').value = state.data.name || '';
+            document.getElementById('inp-role').value = state.data.role || '';
+            document.getElementById('inp-email').value = state.data.email || '';
+            document.getElementById('inp-phone').value = state.data.phone || '';
+            document.getElementById('inp-location').value = state.data.location || '';
+            document.getElementById('inp-links').value = state.data.links || '';
+            document.getElementById('inp-objective').value = state.data.objective || '';
+            document.getElementById('inp-skills').value = state.data.skills || '';
+            document.getElementById('inp-certifications').value = state.data.certifications || '';
+            document.getElementById('current-resume-id').textContent = state.currentId;
+        }
+
+        function saveActiveDraft() {
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_DRAFT, JSON.stringify(state));
+        }
+
+        // Reset all fields to a fresh blank resume state
+        function resetResumeForm() {
+            state = {
+                currentId: 'NEW',
+                currentPin: '',
+                template: state.template || 'modern',
+                data: {
+                    name: '',
+                    role: '',
+                    email: '',
+                    phone: '',
+                    location: '',
+                    links: '',
+                    objective: '',
+                    education: [{ degree: '', school: '', year: '', score: '' }],
+                    skills: '',
+                    projects: [{ title: '', tech: '', desc: '' }],
+                    experience: [{ role: '', company: '', duration: '', desc: '' }],
+                    certifications: ''
+                }
+            };
+            renderDynamicLists();
+            syncToForm();
+            document.getElementById('last-saved-label').textContent = 'Not saved yet';
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE_DRAFT);
+            renderPreview();
+            // On mobile, switch back to Edit Form and scroll cleanly to top
+            if (window.innerWidth < 1024) {
+                switchMobileTab('edit');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyTextToClipboard(text, btnEl) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            if (btnEl) {
+                const original = btnEl.innerHTML;
+                btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                setTimeout(() => { btnEl.innerHTML = original; }, 1800);
+            }
+            showToast('ID & PIN copied to clipboard!');
+        }
+      //catch {}
+        
+
+        function fillSampleData() {
+            state.data = JSON.parse(JSON.stringify(SEED_RESUMES[0].data));
+            renderDynamicLists();
+            syncToForm();
+            saveActiveDraft();
+            renderPreview();
+            showToast('Demo B.Tech data bhar diya gaya hai!');
+        }
+
+        // Render Live A4 Preview
+        function renderPreview() {
+            const container = document.getElementById('resume-preview');
+            const d = state.data;
+            const skillsArr = (d.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+            const certsArr = (d.certifications || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+            const eduHTML = d.education.filter(e => e.degree || e.school).map(e => `
+                <div class="mb-2.5">
+                    <div class="flex justify-between items-baseline gap-2">
+                        <h4 class="font-bold text-slate-900 text-sm">${escapeHTML(e.degree)}</h4>
+                        <span class="text-xs font-medium text-slate-500 shrink-0">${escapeHTML(e.year)}</span>
+                    </div>
+                    <div class="flex justify-between items-baseline gap-2 text-xs text-slate-600">
+                        <span>${escapeHTML(e.school)}</span>
+                        <span class="font-semibold text-indigo-700">${escapeHTML(e.score)}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const projHTML = d.projects.filter(p => p.title || p.desc).map(p => `
+                <div class="mb-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 class="font-bold text-slate-900 text-sm">${escapeHTML(p.title)}</h4>
+                        ${p.tech ? `<span class="text-[11px] font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${escapeHTML(p.tech)}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(p.desc)}</p>
+                </div>
+            `).join('');
+
+            const expHTML = d.experience.filter(e => e.role || e.company).map(e => `
+                <div class="mb-3">
+                    <div class="flex justify-between items-baseline gap-2">
+                        <h4 class="font-bold text-slate-900 text-sm">${escapeHTML(e.role)} <span class="font-medium text-slate-600">| ${escapeHTML(e.company)}</span></h4>
+                        <span class="text-xs text-slate-500 shrink-0">${escapeHTML(e.duration)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(e.desc)}</p>
+                </div>
+            `).join('');
+
+            if (state.template === 'modern') {
+                container.innerHTML = `
+                    <div class="bg-slate-900 text-white px-8 py-7">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${escapeHTML(d.name || 'Your Full Name')}</h2>
+                        <p class="text-indigo-300 font-medium text-sm mt-1">${escapeHTML(d.role || 'Target Role / Degree')}</p>
+                        <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-300 mt-4">
+                            ${d.email ? `<span><i class="fa-solid fa-envelope mr-1 text-indigo-400"></i>${escapeHTML(d.email)}</span>` : ''}
+                            ${d.phone ? `<span><i class="fa-solid fa-phone mr-1 text-indigo-400"></i>${escapeHTML(d.phone)}</span>` : ''}
+                            ${d.location ? `<span><i class="fa-solid fa-location-dot mr-1 text-indigo-400"></i>${escapeHTML(d.location)}</span>` : ''}
+                            ${d.links ? `<span><i class="fa-solid fa-link mr-1 text-indigo-400"></i>${escapeHTML(d.links)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="p-8 space-y-5">
+                        ${d.objective ? `
+                        <section>
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-100 pb-1 mb-2">Career Objective</h3>
+                            <p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(d.objective)}</p>
+                        </section>` : ''}
+                        ${eduHTML ? `
+                        <section>
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-100 pb-1 mb-2.5">Education</h3>
+                            ${eduHTML}
+                        </section>` : ''}
+                        ${skillsArr.length ? `
+                        <section>
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-100 pb-1 mb-2.5">Technical Skills</h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${skillsArr.map(s => `<span class="px-2.5 py-1 bg-slate-100 text-slate-800 rounded-md text-xs font-semibold">${escapeHTML(s)}</span>`).join('')}
+                            </div>
+                        </section>` : ''}
+                        ${projHTML ? `
+                        <section>
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-100 pb-1 mb-2.5">Projects</h3>
+                            ${projHTML}
+                        </section>` : ''}
+                        ${expHTML ? `
+                        <section>
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-100 pb-1 mb-2.5">Experience / Internships</h3>
+                            ${expHTML}
+                        </section>` : ''}
+                        ${certsArr.length ? `
+                        <section>
+                            <h3 class="text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-100 pb-1 mb-2">Certifications & Achievements</h3>
+                            <ul class="list-disc list-inside text-xs text-slate-700 space-y-1">
+                                ${certsArr.map(c => `<li>${escapeHTML(c)}</li>`).join('')}
+                            </ul>
+                        </section>` : ''}
+                    </div>
+                `;
+            } else if (state.template === 'minimal') {
+                container.innerHTML = `
+                    <div class="p-8 sm:p-10 space-y-5">
+                        <header class="border-b-2 border-slate-900 pb-4">
+                            <h2 class="text-3xl font-bold text-slate-900">${escapeHTML(d.name || 'Your Full Name')}</h2>
+                            <p class="text-sm text-slate-600 mt-0.5">${escapeHTML(d.role || 'Target Role')}</p>
+                            <div class="flex flex-wrap gap-3 text-xs text-slate-500 mt-2">
+                                ${d.email ? `<span>${escapeHTML(d.email)}</span>` : ''}
+                                ${d.phone ? `<span>• ${escapeHTML(d.phone)}</span>` : ''}
+                                ${d.location ? `<span>• ${escapeHTML(d.location)}</span>` : ''}
+                                ${d.links ? `<span>• ${escapeHTML(d.links)}</span>` : ''}
+                            </div>
+                        </header>
+                        ${d.objective ? `<section><h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-1.5">Summary</h3><p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(d.objective)}</p></section>` : ''}
+                        ${eduHTML ? `<section><h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">Education</h3>${eduHTML}</section>` : ''}
+                        ${skillsArr.length ? `<section><h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-1.5">Skills</h3><p class="text-xs text-slate-700">${skillsArr.map(escapeHTML).join(' • ')}</p></section>` : ''}
+                        ${projHTML ? `<section><h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">Projects</h3>${projHTML}</section>` : ''}
+                        ${expHTML ? `<section><h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">Experience</h3>${expHTML}</section>` : ''}
+                        ${certsArr.length ? `<section><h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-1.5">Certifications</h3><ul class="list-disc list-inside text-xs text-slate-700 space-y-1">${certsArr.map(c => `<li>${escapeHTML(c)}</li>`).join('')}</ul></section>` : ''}
+                    </div>
+                `;
+            } else {
+                // Classic Academic Template
+                container.innerHTML = `
+                    <div class="p-8 sm:p-10 space-y-5 font-serif">
+                        <header class="text-center border-b border-slate-400 pb-4">
+                            <h2 class="text-2xl sm:text-3xl font-bold uppercase tracking-wide text-slate-900">${escapeHTML(d.name || 'Your Full Name')}</h2>
+                            <p class="text-xs text-slate-600 mt-1.5">${[d.email, d.phone, d.location, d.links].filter(Boolean).map(escapeHTML).join('  |  ')}</p>
+                        </header>
+                        ${d.objective ? `<section><h3 class="text-xs font-bold uppercase border-b border-slate-300 pb-0.5 mb-2 text-slate-900">Objective</h3><p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(d.objective)}</p></section>` : ''}
+                        ${eduHTML ? `<section><h3 class="text-xs font-bold uppercase border-b border-slate-300 pb-0.5 mb-2 text-slate-900">Education</h3>${eduHTML}</section>` : ''}
+                        ${skillsArr.length ? `<section><h3 class="text-xs font-bold uppercase border-b border-slate-300 pb-0.5 mb-2 text-slate-900">Technical Skills</h3><p class="text-xs text-slate-700">${skillsArr.map(escapeHTML).join(', ')}</p></section>` : ''}
+                        ${projHTML ? `<section><h3 class="text-xs font-bold uppercase border-b border-slate-300 pb-0.5 mb-2 text-slate-900">Academic Projects</h3>${projHTML}</section>` : ''}
+                        ${expHTML ? `<section><h3 class="text-xs font-bold uppercase border-b border-slate-300 pb-0.5 mb-2 text-slate-900">Experience</h3>${expHTML}</section>` : ''}
+                        ${certsArr.length ? `<section><h3 class="text-xs font-bold uppercase border-b border-slate-300 pb-0.5 mb-2 text-slate-900">Certifications</h3><ul class="list-disc list-inside text-xs text-slate-700 space-y-1">${certsArr.map(c => `<li>${escapeHTML(c)}</li>`).join('')}</ul></section>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        // Print PDF
+        function handlePrintPDF() {
+            renderPreview();
+            window.print();
+        }
+
+        // Custom Modal Helpers
+        function openModal(title, message, extraHTML, confirmText, onConfirm) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const extra = document.getElementById('modal-extra-content');
+            if (extraHTML) {
+                extra.innerHTML = extraHTML;
+                extra.classList.remove('hidden');
+            } else {
+                extra.classList.add('hidden');
+            }
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            confirmBtn.textContent = confirmText || 'OK';
+
+            const close = () => modal.classList.add('hidden');
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = () => {
+                if (onConfirm) {
+                    const keepOpen = onConfirm() === false;
+                    if (!keepOpen) close();
+                } else {
+                    close();
+                }
+            };
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Save / Update Resume with ID + PIN
+        function openSaveModal() {
+            if (!state.data.name.trim()) {
+                showToast('Pehle apna Full Name likhein!', 'error');
+                return;
+            }
+            const defaultId = state.currentId === 'NEW'
+                ? 'CV-2026-' + Math.floor(100 + Math.random() * 900)
+                : state.currentId;
+
+            const html = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Aapka Resume ID</label>
+                        <input id="save-id-inp" type="text" value="${escapeHTML(defaultId)}" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl font-bold text-indigo-700 bg-indigo-50/50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">4-Digit Secret PIN (Future update ke liye)</label>
+                        <input id="save-pin-inp" type="text" maxlength="8" value="${escapeHTML(state.currentPin)}" placeholder="e.g., 1234" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+            `;
+            openModal('Save / Update Resume', 'Is ID aur PIN ko yaad rakhein taaki future mein kabhi bhi resume update kar sakein.', html, 'Save Now', () => {
+                const id = document.getElementById('save-id-inp').value.trim().toUpperCase();
+                const pin = document.getElementById('save-pin-inp').value.trim();
+                if (!id || !pin) {
+                    showToast('Resume ID aur PIN dono zaroori hain!', 'error');
+                    return false;
+                }
+                const db = getResumesDB();
+                const existingIdx = db.findIndex(r => r.id === id);
+                const nowStr = new Date().toLocaleString('en-IN');
+                const record = {
+                    id,
+                    pin,
+                    updatedAt: nowStr,
+                    template: state.template,
+                    data: JSON.parse(JSON.stringify(state.data))
+                };
+                if (existingIdx >= 0) {
+                    if (db[existingIdx].pin !== pin) {
+                        showToast('Galat PIN! Is ID ka purana PIN match nahi hua.', 'error');
+                        return false;
+                    }
+                    db[existingIdx] = record;
+                } else {
+                    db.unshift(record);
+                }
+                saveResumesDB(db);
+                state.currentId = id;
+                state.currentPin = pin;
+                document.getElementById('current-resume-id').textContent = id;
+                document.getElementById('last-saved-label').textContent = 'Saved just now';
+
+                // Automatically reset form boxes & open fresh blank page view
+                resetResumeForm();
+
+                // Show confirmation card modal with one-click Copy ID & PIN
+                const savedHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2 text-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600 font-medium">Resume ID:</span>
+                            <span class="font-mono font-bold text-indigo-700">${escapeHTML(id)}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-600 font-medium">Secret PIN:</span>
+                            <span class="font-mono font-bold text-slate-900">${escapeHTML(pin)}</span>
+                        </div>
+                        <button type="button" onclick="copyTextToClipboard('Resume ID: ${escapeHTML(id)} | PIN: ${escapeHTML(pin)}', this)" class="mt-2 w-full py-2 text-xs font-semibold bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-600 hover:text-white rounded-lg transition flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i> Copy ID & PIN
+                        </button>
+                    </div>
+                `;
+                setTimeout(() => {
+                    openModal(
+                        '✅ Resume Saved & Form Reset!',
+                        'Aapka resume save ho gaya hai aur naya blank page open kar diya gaya hai. Future update ke liye neeche diya gaya ID & PIN save rakhein:',
+                        savedHTML,
+                        'Create New Resume',
+                        () => { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+                    );
+                }, 120);
+                showToast(`Resume saved! ID: ${id}`);
+                return true;
+            });
+        }
+
+        // Load Saved Resume by ID + PIN
+        function openLoadModal() {
+            const html = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Resume ID (Demo: CV-2026-101)</label>
+                        <input id="load-id-inp" type="text" placeholder="CV-2026-101" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Secret PIN (Demo: 1234)</label>
+                        <input id="load-pin-inp" type="password" placeholder="••••" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+            `;
+            openModal('Load Saved Resume', 'Apna purana Resume ID aur PIN daal kar resume edit/update karein.', html, 'Load Resume', () => {
+                const id = document.getElementById('load-id-inp').value.trim().toUpperCase();
+                const pin = document.getElementById('load-pin-inp').value.trim();
+                const db = getResumesDB();
+                const found = db.find(r => r.id === id);
+                if (!found) {
+                    showToast('Yeh Resume ID nahi mila!', 'error');
+                    return false;
+                }
+                if (found.pin !== pin) {
+                    showToast('Galat PIN! Kripya sahi PIN daalein.', 'error');
+                    return false;
+                }
+                state.currentId = found.id;
+                state.currentPin = found.pin;
+                state.template = found.template || 'modern';
+                state.data = JSON.parse(JSON.stringify(found.data));
+                renderDynamicLists();
+                syncToForm();
+                setTemplate(state.template);
+                document.getElementById('last-saved-label').textContent = 'Loaded: ' + found.updatedAt;
+                saveActiveDraft();
+                showToast(`Welcome back, ${found.data.name}!`);
+                return true;
+            });
+        }
+
+        // ==========================================
+        // ADMIN PANEL ROUTING & LOGIC
+        // ==========================================
+        function navigateToAdmin(e) {
+            if (e) e.preventDefault();
+            window.location.hash = '#admin';
+            showAdminView();
+        }
+
+        function navigateToStudent() {
+            window.location.hash = '';
+            showStudentView();
+        }
+
+        function showAdminView() {
+            document.getElementById('student-portal-view').classList.add('hidden');
+            document.getElementById('admin-portal-view').classList.remove('hidden');
+            // Dynamically set noindex meta for admin route
+            document.getElementById('robots-meta').setAttribute('content', 'noindex, nofollow');
+
+            if (sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
+                document.getElementById('admin-login-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                refreshAdminDashboard();
+            } else {
+                document.getElementById('admin-login-screen').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+            }
+        }
+
+        function showStudentView() {
+            document.getElementById('admin-portal-view').classList.add('hidden');
+            document.getElementById('student-portal-view').classList.remove('hidden');
+            document.getElementById('robots-meta').setAttribute('content', 'index, follow');
+            applySiteSettings();
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-password-input').value;
+            if (pass === 'sachin@7488') {
+                sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
+                document.getElementById('admin-password-input').value = '';
+                showAdminView();
+                showToast('Admin Dashboard unlocked!');
+            } 
+            else {
+                showToast('wrong password!', 'error');
+            } 
+        }
+
+        function handleAdminLogout() {
+            sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+            showAdminView();
+            showToast('Admin logged out', 'info');
+        }
+
+        function switchAdminTab(tab) {
+            ['directory', 'settings', 'seo'].forEach(t => {
+                document.getElementById(`adm-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`adm-tab-${t}`);
+                btn.className = t === tab
+                    ? 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 text-white transition'
+                    : 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition';
+            });
+        }
+
+        function refreshAdminDashboard() {
+            const db = getResumesDB();
+            const settings = getSettings();
+            document.getElementById('stat-total-resumes').textContent = db.length;
+            const activeCount = Object.values(settings.templates).filter(Boolean).length;
+            document.getElementById('stat-active-templates').textContent = activeCount;
+            document.getElementById('admin-notice-input').value = settings.noticeText;
+            document.getElementById('tpl-toggle-modern').checked = !!settings.templates.modern;
+            document.getElementById('tpl-toggle-minimal').checked = !!settings.templates.minimal;
+            document.getElementById('tpl-toggle-classic').checked = !!settings.templates.classic;
+            renderAdminTable();
+        }
+
+        function renderAdminTable() {
+            const q = (document.getElementById('admin-search-input').value || '').toLowerCase();
+            const db = getResumesDB().filter(r =>
+                r.id.toLowerCase().includes(q) ||
+                (r.data.name || '').toLowerCase().includes(q) ||
+                (r.data.email || '').toLowerCase().includes(q)
+            );
+            const tbody = document.getElementById('admin-resumes-tbody');
+            if (!db.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Koi resume record nahi mila.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = db.map(r => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="px-4 py-3 font-mono text-xs text-indigo-300 font-semibold">${escapeHTML(r.id)}</td>
+                    <td class="px-4 py-3 font-medium text-white">${escapeHTML(r.data.name)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-400 hidden md:table-cell">${escapeHTML(r.data.email || '-')}</td>
+                    <td class="px-4 py-3 text-xs capitalize hidden sm:table-cell">
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHTML(r.template)}</span>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-500 hidden lg:table-cell">${escapeHTML(r.updatedAt)}</td>
+                    <td class="px-4 py-3 text-right space-x-2">
+                        <button onclick="adminLoadResumeToView('${escapeHTML(r.id)}')" class="px-2.5 py-1 text-xs font-semibold bg-indigo-600/20 text-indigo-300 hover:bg-indigo-600 hover:text-white rounded-lg transition">View</button>
+                        <button onclick="adminDeleteResume('${escapeHTML(r.id)}')" class="px-2.5 py-1 text-xs font-semibold bg-rose-500/15 text-rose-400 hover:bg-rose-600 hover:text-white rounded-lg transition">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function adminLoadResumeToView(id) {
+            const db = getResumesDB();
+            const found = db.find(r => r.id === id);
+            if (!found) return;
+            state.currentId = found.id;
+            state.currentPin = found.pin;
+            state.template = found.template || 'modern';
+            state.data = JSON.parse(JSON.stringify(found.data));
+            renderDynamicLists();
+            syncToForm();
+            setTemplate(state.template);
+            navigateToStudent();
+            showToast(`Viewing student resume: ${found.data.name}`, 'info');
+        }
+
+        function adminDeleteResume(id) {
+            openModal('Delete Resume Entry?', `Kya aap permanently Resume ID "${id}" ko delete karna chahte hain?`, null, 'Delete', () => {
+                const db = getResumesDB().filter(r => r.id !== id);
+                saveResumesDB(db);
+                refreshAdminDashboard();
+                showToast(`Deleted ${id}`, 'info');
+            });
+        }
+
+        function saveAdminSettings() {
+            const newSettings = {
+                noticeText: document.getElementById('admin-notice-input').value.trim() || DEFAULT_SETTINGS.noticeText,
+                templates: {
+                    modern: document.getElementById('tpl-toggle-modern').checked,
+                    minimal: document.getElementById('tpl-toggle-minimal').checked,
+                    classic: document.getElementById('tpl-toggle-classic').checked
+                }
+            };
+            if (!newSettings.templates.modern && !newSettings.templates.minimal && !newSettings.templates.classic) {
+                newSettings.templates.modern = true;
+                document.getElementById('tpl-toggle-modern').checked = true;
+                showToast('Kam se kam ek template active hona chahiye!', 'error');
+            }
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(newSettings));
+            refreshAdminDashboard();
+            showToast('Site settings updated!');
+        }
+    </script>
+</body>
+</html>
